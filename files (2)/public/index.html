@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz</title>
+<style>
+:root{--bg:#eef2ff;--c:#fff;--t:#1e1b3a;--m:#6b7280;--a:#4f46e5;--a2:#7c3aed;--a3:#db2777;--r:#dc2626;--g:#16a34a;--b:#e4e7f5;--sh:0 10px 40px rgba(79,70,229,.14)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f1f;--c:#171a30;--t:#eef0ff;--m:#9aa3c0;--a:#818cf8;--a2:#a78bfa;--a3:#f472b6;--r:#f87171;--g:#4ade80;--b:#272c4d;--sh:0 10px 40px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);min-height:100vh;background:radial-gradient(900px 400px at 0% 0%,rgba(99,102,241,.18),transparent 60%),radial-gradient(700px 400px at 100% 20%,rgba(219,39,119,.12),transparent 60%),var(--bg);background-attachment:fixed}
+header.top{background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777);color:#fff;padding:30px 16px 60px;text-align:center;border-radius:0 0 34px 34px;box-shadow:var(--sh)}
+header.top .logo{width:58px;height:58px;margin:0 auto 8px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:30px}
+header.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.3px}
+header.top small{opacity:.9;display:block;margin-top:4px}
+main{max-width:640px;margin:-36px auto 0;padding:0 14px 8px;position:relative}
+.card{background:var(--c);border:1px solid var(--b);border-radius:20px;padding:22px;margin:14px 0;box-shadow:var(--sh);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2,h3{margin-top:0}
+button{font:inherit;font-weight:700;padding:11px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;cursor:pointer;margin:4px 6px 4px 0;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(99,102,241,.4)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+button.ok{background:linear-gradient(135deg,#16a34a,#15803d)}
+button.ghost{background:var(--c);color:var(--a);border:1.5px solid var(--b)}
+input[type=text],input[type=number],input:not([type]),textarea{font:inherit;padding:12px 14px;border:1.5px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);outline:0}
+input:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 4px rgba(99,102,241,.18)}
+.err,.bad{color:var(--r);font-weight:600}
+footer{text-align:center;padding:26px 12px 34px;color:var(--m);font-size:14px}
+footer b{background:linear-gradient(135deg,var(--a),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}
+input{width:100%;margin:7px 0}
+.center{text-align:center}.big{font-size:54px;line-height:1.1}
+.steps{display:flex;justify-content:center;gap:8px;margin:14px 0 18px;flex-wrap:wrap}
+.steps span{background:rgba(99,102,241,.12);color:var(--a);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#3c4043;border:1.5px solid #dadce0;padding:12px 22px}
+.gbtn:hover:not(:disabled){box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.rules{list-style:none;padding:0;margin:12px 0}.rules li{padding:9px 12px;margin:6px 0;border-radius:12px;background:rgba(99,102,241,.08)}
+.prog{height:8px;border-radius:99px;background:var(--b);overflow:hidden}
+.prog div{height:100%;background:linear-gradient(90deg,var(--a),var(--a3));border-radius:99px;transition:width .3s}
+.meta{color:var(--m);font-size:13px;font-weight:600;margin:8px 2px 0}
+.qt{font-size:19px;font-weight:700;margin-bottom:12px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--c);color:var(--t);border:2px solid var(--b);border-radius:14px;padding:12px 14px;margin:9px 0;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--a);box-shadow:none;transform:none}
+.opt .lt{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(99,102,241,.14);color:var(--a);font-weight:800}
+.opt.sel{border-color:var(--a);background:rgba(99,102,241,.12);font-weight:700}
+.opt.sel .lt{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.nav{display:flex;justify-content:space-between}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{width:38px;height:38px;padding:0;margin:0;border-radius:10px;background:var(--c);color:var(--t);border:1.5px solid var(--b);font-weight:700}
+.chip.dn{background:rgba(22,163,74,.15);border-color:var(--g);color:var(--g)}
+.chip.cur{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-color:transparent}
+#bar{display:none;position:sticky;top:0;z-index:5;justify-content:space-between;align-items:center;background:var(--c);padding:12px 18px;border-bottom:1px solid var(--b);font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+#tm{background:rgba(99,102,241,.14);color:var(--a);padding:5px 14px;border-radius:99px;font-variant-numeric:tabular-nums;font-size:18px}
+#tm.low{background:rgba(220,38,38,.15);color:var(--r);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.55}}
+
+.spin{width:44px;height:44px;border:4px solid var(--b);border-top-color:var(--a);border-radius:50%;margin:40px auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+header.top{position:relative;overflow:hidden}
+header.top::before,header.top::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);animation:fl 7s ease-in-out infinite}
+header.top::before{width:160px;height:160px;left:-40px;top:-50px}
+header.top::after{width:110px;height:110px;right:-20px;bottom:-30px;animation-delay:-3s}
+@keyframes fl{50%{transform:translateY(14px) scale(1.06)}}
+header.top *{position:relative;z-index:1}
+.wel{font-size:28px;margin:0 0 4px}.sub{color:var(--m);margin:0 0 18px}
+.stp{display:grid;gap:10px;text-align:left;margin-bottom:20px}
+.stp div{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(99,102,241,.08);border:1px solid var(--b)}
+.stp i{grid-row:span 2;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(135deg,var(--a),var(--a3))}
+.stp small{color:var(--m)}
+.safe{color:var(--m);font-size:13px;margin:16px 0 0}
+.scan{display:inline-block;animation:sc 1.6s ease-in-out infinite}
+@keyframes sc{50%{transform:scale(1.15) rotate(-6deg)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tiles div{text-align:center;padding:14px 6px;border-radius:16px;background:linear-gradient(135deg,rgba(99,102,241,.13),rgba(219,39,119,.08));border:1px solid var(--b)}
+.tiles span{font-size:22px}.tiles b{display:block;font-size:22px}.tiles small{color:var(--m);font-weight:600}
+.who{display:inline-block;background:rgba(99,102,241,.12);color:var(--a);padding:6px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.fld{display:block;text-align:left;font-weight:700;font-size:14px;margin-top:12px}
+.stepn{color:var(--a);font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+</style></head><body>
+<header class="top"><div class="logo">🎓</div><h1>Online Quiz</h1><small>Apna best do, all the best! ✨</small></header>
+<div id="bar"><span id="who"></span><span id="tm"></span></div>
+<main><div id="app"><div class="spin"></div></div><div id="q"></div></main>
+<footer>Presented by – <b>Ashish Garg</b></footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id);
+const show=h=>$('app').innerHTML=h, esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t0=new URLSearchParams(location.search).get('t'); if(t0)sessionStorage.t=t0;
+const devId=localStorage.d||(localStorage.d=Math.random().toString(36).slice(2)+Date.now().toString(36));
+let user,quiz,att,qs,ans={},cur=0,ended=false,end,tabs=0,stream,tick,OFF=0;const now=()=>Date.now()+OFF;
+
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const err=m=>{const e=$('e');if(e)e.textContent=m};
+const aref=()=>db.doc('attempts/'+user.uid);
+const log=f=>{if(!ended)aref().update({[f]:FV.increment(1)}).catch(()=>{})};
+
+auth.onAuthStateChanged(async u=>{
+  if(!u)return show(`<div class="card center"><h2 class=wel>Welcome! 👋</h2><p class=sub>Quiz dene ke liye ye 3 simple steps follow karo</p><div class=stp><div><i>1</i><b>QR scan karo</b><small>Projector wala QR apne phone se</small></div><div><i>2</i><b>Google se login</b><small>Apna verified email</small></div><div><i>3</i><b>Naam + Roll no.</b><small>Phir quiz shuru ho jayega</small></div></div><button class="gbtn" onclick="auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())"><svg width=20 height=20 viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.3 5.7c4.3-4 6.8-9.8 6.8-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Google se login</button><p class=safe>🔒 Secure quiz · Aapka email aur roll no. admin ko dikhega</p></div>`);
+  user=u;
+  try{
+    quiz=(await db.doc('config/quiz').get()).data();
+    if(!quiz)return show('<div class=card>Quiz abhi set nahi hua.</div>');
+    if(quiz.domain&&!u.email.endsWith(quiz.domain))return show(`<div class=card class=err>Sirf ${esc(quiz.domain)} wale email allowed hain. <button onclick="auth.signOut()">Logout</button></div>`);
+    const s=await aref().get();
+    if(s.exists){att=s.data();return att.submitted?done():intro()}
+    const ft=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    if(quiz.startAt>0&&Date.now()<quiz.startAt)return show('<div class="card center"><div class=big>⏳</div><h2 class=wel style="font-size:24px">Quiz abhi shuru nahi hua</h2><p class=sub>Ye quiz <b>'+ft(quiz.startAt)+'</b> baje khulega. Tab tak ruko aur phir page refresh karo.</p></div>');
+    if(quiz.endAt>0&&Date.now()>=quiz.endAt)return show('<div class="card center"><div class=big>⌛</div><h2 class=wel style="font-size:24px">Quiz ka time khatam ho gaya</h2><p class=sub>Ye quiz <b>'+ft(quiz.endAt)+'</b> baje band ho chuka hai.</p></div>');
+    if(!sessionStorage.t)return show('<div class="card center"><div class="big scan">📱</div><h2 class=wel style="font-size:24px">Projector wala QR scan karo</h2><p class=sub>QR scan kiye bina quiz nahi khulega. QR har kuch second mein badalta hai, to phone camera se turant scan karo.</p><div class=who>✅ Google login ho gaya</div></div>');
+    if(sessionStorage.c!==sessionStorage.t){
+      try{await db.doc('tokens/'+sessionStorage.t).update({used:true,usedBy:u.uid});sessionStorage.c=sessionStorage.t}
+      catch(e){sessionStorage.removeItem('t');return show('<div class="card center"><div class=big>😕</div><h2 class=wel style="font-size:24px">Ye QR kisi aur ne le liya</h2><p class=sub>Ya to ye QR expire ho gaya, ya kisi aur student ne pehle scan kar liya. Projector par jo <b>naya QR</b> hai use dobara scan karo.</p></div>')}
+    }
+    show(`<div class=card><span class=stepn>Step 3 / 3</span> <span class=who style="margin-left:8px;padding:3px 10px">✅ QR verified</span><h2 style="margin:4px 0 2px">👋 Namaste ${esc(u.displayName||'')}</h2><p style="color:var(--m);margin:0 0 6px">${esc(u.email)}</p>
+      <label class=fld>👤 Poora naam<input id=n placeholder="jaise: Ashish Garg"></label><label class=fld>🎫 Roll no.<input id=r placeholder="jaise: 0101CS23XXXX"></label><p id=e class=err></p><button onclick="join()">Aage badho →</button></div>`);
+  }catch(e){show('<div class=card class=err>Error: '+esc(e.message)+'</div>')}
+});
+
+async function join(){
+  const name=$('n').value.trim(),roll=$('r').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!name||!roll)return err('Naam aur roll no. daalo');
+  const b=db.batch(),T=sessionStorage.t;
+  b.set(db.doc('rolls/'+roll),{uid:user.uid});
+  b.set(aref(),{name,roll,email:user.email,device:devId,ua:navigator.userAgent.slice(0,120),token:T,joinedAt:FV.serverTimestamp(),
+    tabChanges:0,copyTries:0,fsExits:0,submitted:false});
+  try{await b.commit()}catch(e){
+    db.collection('conflicts').add({email:user.email,roll,at:FV.serverTimestamp()}).catch(()=>{});
+    return err('Entry nahi ho payi: ya to ye roll no. kisi aur email se pehle hi use ho chuka hai, ya network/email domain ki dikkat hai. Roll no. check karke dobara try karo.');
+  }
+  sessionStorage.removeItem('t');sessionStorage.removeItem('c'); att=(await aref().get()).data(); intro();
+}
+
+function intro(){
+  show(`<div class=card><div class=center><div class=who>👤 ${esc(att.name)} · Roll ${esc(att.roll)}</div><h2 class=wel style="margin-top:12px">${esc(quiz.title||'Quiz')}</h2></div>
+  <div class=tiles><div><span>⏱</span><b>${quiz.duration}</b><small>minute</small></div><div><span>❓</span><b>${quiz.questions.length}</b><small>questions</small></div><div><span>🚪</span><b>${quiz.tabLimit||'∞'}</b><small>tab change limit</small></div></div>
+  <ul class=rules><li>🖥 Fullscreen mein rehna hai, tab/window change nahi karna${quiz.tabLimit?` (<b>${quiz.tabLimit} baar</b> par auto-submit)`:''}</li>
+  <li>🚫 Copy-paste band hai</li><li>⏳ Time khatam hote hi quiz apne aap submit ho jayega</li>${quiz.endAt>0?`<li>🕚 Test <b>${new Date(quiz.endAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</b> baje band ho jayega. Us waqt aapka time baaki ho tab bhi quiz auto-submit ho jayega</li>`:''}${quiz.webcam?'<li>📷 Camera permission chahiye, photo li jayegi</li>':''}</ul>
+  <p id=e class=err></p><div class=center><button onclick="start()">🚀 Quiz shuru karo</button></div></div>`);
+}
+
+async function cam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:true});
+    const v=document.createElement('video');v.srcObject=stream;v.muted=true;await v.play();
+    const snap=()=>{if(ended)return;const c=document.createElement('canvas');c.width=160;c.height=120;c.getContext('2d').drawImage(v,0,0,160,120);
+      aref().update({photos:FV.arrayUnion(c.toDataURL('image/jpeg',.5))}).catch(()=>{})};
+    setTimeout(snap,1500);[.3,.6].forEach(f=>setTimeout(snap,quiz.duration*60000*(f+Math.random()*.2)));
+    return true;
+  }catch(e){aref().update({camDenied:FV.increment(1)}).catch(()=>{});err('Camera permission zaroori hai. Allow karke dobara try karo.');return false}
+}
+
+async function start(){
+  const s=(await aref().get()).data(); if(s.submitted)return done();
+  try{const t1=Date.now();await aref().update({ping:FV.serverTimestamp()});const p=(await aref().get({source:'server'})).data().ping.toMillis();OFF=p-(t1+Date.now())/2}catch(e){}
+  att=s; ans={};Object.entries(att.ans||{}).forEach(([k,v])=>ans[k]=v); tabs=att.tabChanges||0;
+  if(quiz.webcam&&!await cam())return;
+  try{await document.documentElement.requestFullscreen()}catch(e){}
+  const r=rng(hash(user.uid));
+  qs=shuf(quiz.questions.map((x,i)=>({i,q:x.q,o:shuf(x.o.map((t,j)=>({t,j})),r)})),r);
+  end=Math.min(att.joinedAt.toMillis()+quiz.duration*60000,quiz.endAt>0?quiz.endAt:Infinity);
+  if(end-now()<=0)return sub('time');
+  $('bar').style.display='flex';document.querySelector('header.top').style.display='none';$('who').textContent=att.roll;
+  tick=setInterval(()=>{const m=end-now();if(m<=0)return sub('time');const s=Math.ceil(m/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('tm').classList.toggle('low',s<60)},500);
+  show('');draw();
+  window.addEventListener('blur',()=>{if(ended)return;tabs++;log('tabChanges');if(quiz.tabLimit&&tabs>=quiz.tabLimit)sub('tabs')});
+  ['copy','paste','cut','contextmenu'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();log('copyTries')}));
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!ended){log('fsExits');
+    show('<div class=card class=err>Fullscreen se bahar gaye. <button onclick="document.documentElement.requestFullscreen().then(()=>show(\'\'))">Wapas fullscreen</button></div>')}});
+  window.onbeforeunload=e=>{if(!ended){e.preventDefault();return''}};
+}
+
+function draw(){
+  const x=qs[cur],sel=ans[x.i],n=qs.length,dn=Object.keys(ans).length;
+  $('q').innerHTML=`<div class=prog><div style="width:${dn/n*100}%"></div></div><div class=meta>Question ${cur+1} / ${n} · ${dn} answered</div>
+  <div class="card"><div class=qt>${esc(x.q)}</div>${x.o.map((o,k)=>`<button class="opt ${sel===o.j?'sel':''}" onclick="pick(${o.j})"><span class=lt>${'ABCDEF'[k]}</span>${esc(o.t)}</button>`).join('')}</div>
+  <div class=nav><button class=ghost ${cur?'':'disabled'} onclick="go(-1)">← Pehle</button>${cur<n-1?'<button onclick="go(1)">Aage →</button>':'<button class=ok onclick="sub()">Submit ✔</button>'}</div>
+  <div class=pal>${qs.map((y,k)=>`<button class="chip ${k===cur?'cur':''} ${ans[y.i]!==undefined?'dn':''}" onclick="cur=${k};draw()">${k+1}</button>`).join('')}</div>`;
+}
+function go(d){cur+=d;draw()}
+function pick(j){if(ended)return;const i=qs[cur].i;ans[i]=j;aref().update({['ans.'+i]:j}).catch(()=>{});draw()}
+
+async function sub(auto){
+  if(ended)return; if(!auto&&!confirm('Submit karna hai?'))return;
+  ended=true;clearInterval(tick);window.onbeforeunload=null;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  try{await aref().update({submitted:true,submittedAt:FV.serverTimestamp(),auto:auto||false})}catch(e){}
+  $('bar').style.display='none';document.querySelector('header.top').style.display='block';$('q').innerHTML='';done();
+}
+
+function done(){
+  show('<div class="card center"><div class=big>✅</div><h2>Quiz submit ho gaya!</h2><p style="color:var(--m)">Aapke answers save ho gaye hain. Ab aap tab band kar sakte ho.</p><h2 id=sc style="color:var(--a)"></h2></div>');
+  aref().onSnapshot(s=>{const d=s.data();if(quiz.showResult&&d&&d.score!=null&&$('sc'))$('sc').textContent='Aapka score: '+d.score+' / '+d.total});
+}
+</script></body></html>

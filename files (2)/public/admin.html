@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Admin</title>
+<style>
+:root{--bg:#eef2ff;--c:#fff;--t:#1e1b3a;--m:#6b7280;--a:#4f46e5;--a2:#7c3aed;--a3:#db2777;--r:#dc2626;--g:#16a34a;--b:#e4e7f5;--sh:0 10px 40px rgba(79,70,229,.14)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f1f;--c:#171a30;--t:#eef0ff;--m:#9aa3c0;--a:#818cf8;--a2:#a78bfa;--a3:#f472b6;--r:#f87171;--g:#4ade80;--b:#272c4d;--sh:0 10px 40px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);min-height:100vh;background:radial-gradient(900px 400px at 0% 0%,rgba(99,102,241,.18),transparent 60%),radial-gradient(700px 400px at 100% 20%,rgba(219,39,119,.12),transparent 60%),var(--bg);background-attachment:fixed}
+header.top{background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777);color:#fff;padding:30px 16px 60px;text-align:center;border-radius:0 0 34px 34px;box-shadow:var(--sh)}
+header.top .logo{width:58px;height:58px;margin:0 auto 8px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:30px}
+header.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.3px}
+header.top small{opacity:.9;display:block;margin-top:4px}
+main{max-width:1100px;margin:-36px auto 0;padding:0 14px 8px;position:relative}
+.card{background:var(--c);border:1px solid var(--b);border-radius:20px;padding:22px;margin:14px 0;box-shadow:var(--sh);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2,h3{margin-top:0}
+button{font:inherit;font-weight:700;padding:11px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;cursor:pointer;margin:4px 6px 4px 0;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(99,102,241,.4)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+button.ok{background:linear-gradient(135deg,#16a34a,#15803d)}
+button.ghost{background:var(--c);color:var(--a);border:1.5px solid var(--b)}
+input[type=text],input[type=number],input:not([type]),textarea{font:inherit;padding:12px 14px;border:1.5px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);outline:0}
+input:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 4px rgba(99,102,241,.18)}
+.err,.bad{color:var(--r);font-weight:600}
+footer{text-align:center;padding:26px 12px 34px;color:var(--m);font-size:14px}
+footer b{background:linear-gradient(135deg,var(--a),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}
+label{display:block;margin:10px 0}
+textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace}
+nav{display:flex;gap:8px;flex-wrap:wrap;background:var(--c);padding:8px;border-radius:16px;box-shadow:var(--sh);border:1px solid var(--b)}
+nav button{margin:0;background:transparent;color:var(--t);box-shadow:none}
+nav button.act{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.stat{background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(219,39,119,.08));border:1px solid var(--b);border-radius:16px;padding:14px;text-align:center}
+.stat span{font-size:24px}.stat b{display:block;font-size:26px}.stat small{color:var(--m);font-weight:600}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:rgba(22,163,74,.16);color:var(--g)}.pill.wip{background:rgba(245,158,11,.18);color:#d97706}
+.tbl{overflow-x:auto;border-radius:14px;border:1px solid var(--b)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:rgba(99,102,241,.14);text-align:left;position:sticky;top:0}
+th,td{border-bottom:1px solid var(--b);padding:10px 12px;white-space:nowrap;text-align:left}
+tr:hover td{background:rgba(99,102,241,.06)}
+#qr{display:flex;justify-content:center;padding:24px;background:#fff;border-radius:20px;width:fit-content;margin:16px auto;box-shadow:var(--sh)}
+img.p{margin:2px;border-radius:6px}
+#est{font-weight:700;color:var(--a)}
+</style></head><body>
+<header class="top"><div class="logo">🎓</div><h1>Quiz Admin Panel</h1><small>Presented by – Ashish Garg</small></header>
+<main>
+<div id="gate" class="card">Loading...</div>
+<div id="app" style="display:none">
+ <nav><button onclick="tab('quiz')">📋 Quiz banao</button><button onclick="tab('entry')">📱 QR Entry</button><button onclick="tab('res')">📊 Results</button></nav>
+
+ <div id="quiz" class="card">
+  <label>Title <input type="text" id="title" size="30"></label>
+  <label>Time (minute) <input type="number" id="dur" value="30" min="1"></label>
+  <label><input type="checkbox" id="webcam"> Webcam photo</label>
+  <label><input type="checkbox" id="showRes"> Result student ko dikhana (scores release karne par)</label>
+  <label><input type="checkbox" id="domOn"> College email restrict: <input type="text" id="dom" placeholder="@college.edu"></label>
+  <label><input type="checkbox" id="tabOn"> Tab change par auto-submit, limit: <input type="number" id="tabN" value="3" min="1" style="width:70px"></label>
+  <label><input type="checkbox" id="winOn"> Test time window: <input type="datetime-local" id="winS"> se <input type="datetime-local" id="winE"> tak<br><small style="color:var(--m)">Is window ke andar koi bhi kabhi bhi entry le sakta hai. Window khatam hote hi sabka quiz auto-submit ho jayega, ya apne minute khatam hone par, jo pehle ho. Window ke baad koi entry nahi le sakta.</small></label>
+  <p>Questions (har question ke beech me khaali line):<br><small>Q: question / A) .. / B) .. / C) .. / D) .. / Ans: B / Marks: 1 (optional)</small></p>
+  <textarea id="raw" rows="14" placeholder="Q: 2+2 kitna hai?&#10;A) 3&#10;B) 4&#10;C) 5&#10;D) 6&#10;Ans: B&#10;Marks: 1"></textarea>
+  <button onclick="saveQuiz()">Save quiz</button> <span id="qmsg"></span>
+ </div>
+
+ <div id="entry" class="card" style="display:none">
+  <p>Is page ko projector par kholo. Entry ke dauran ye laptop open rehna chahiye.</p>
+  <button onclick="startEntry()">Start Entry</button><button onclick="stopEntry()">Stop Entry</button>
+  <p id="est"></p><div id="qr"></div>
+ </div>
+
+ <div id="res" class="card" style="display:none">
+  <button onclick="release()">Scores student ko release karo</button><button onclick="pdf()">📄 PDF download</button><button class="danger" onclick="clearAll()">🗑 New quiz / Clear all data</button>
+  <div id="sum" class="stats"></div><div class="tbl"><table id="tb"></table></div><div id="cf"></div>
+ </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let K={answers:[],marks:[]},rows=[],qr,rot,unsub,endAt=0,entering=false;
+
+function tab(n){const T=['quiz','entry','res'];T.forEach(x=>$(x).style.display=x===n?'block':'none');document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('act',T[i]===n))}
+auth.onAuthStateChanged(async u=>{
+  if(!u)return $('gate').innerHTML='<button onclick="auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())">Admin Google login</button>';
+  if(u.email!==ADMIN_EMAIL)return $('gate').innerHTML='Ye email admin nahi hai. <button onclick="auth.signOut()">Logout</button>';
+  $('gate').style.display='none';$('app').style.display='block';init();
+});
+
+async function init(){tab('quiz');
+  const [c,k]=await Promise.all([db.doc('config/quiz').get(),db.doc('keys/quiz').get()]);
+  if(c.exists){const d=c.data();$('title').value=d.title||'';$('dur').value=d.duration;$('webcam').checked=!!d.webcam;$('showRes').checked=!!d.showResult;
+    $('domOn').checked=!!d.domain;$('dom').value=d.domain||'';$('tabOn').checked=d.tabLimit>0;$('tabN').value=d.tabLimit||3;
+    const L=ms=>ms?new Date(ms-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):'';$('winOn').checked=d.endAt>0;$('winS').value=L(d.startAt);$('winE').value=L(d.endAt)}
+  if(k.exists){K=k.data();$('raw').value=K.raw||''}
+  db.collection('attempts').onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+  db.collection('conflicts').onSnapshot(s=>{$('cf').innerHTML=s.size?'<p class=bad>Conflicts (roll no. dusre email se use karne ki koshish): '+
+    s.docs.map(d=>esc(d.data().email)+' → '+esc(d.data().roll)).join(', ')+'</p>':''});
+}
+
+function parse(t){return t.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map((b,n)=>{
+  const L=b.split('\n').map(x=>x.trim()),f=r=>L.find(l=>r.test(l));
+  const QR=/^Q(uestion)?\s*\d*\s*[:.)-]\s*/i,AR=/^Ans(wer)?\s*[:=-]\s*/i,MR=/^Marks?\s*[:=-]\s*/i,OR=/^[A-F][).]\s*/i;
+  const qL=f(QR),aL=f(AR),mL=f(MR);
+  if(!qL)throw Error('Question '+(n+1)+' mein "Q:" wali line nahi mili');
+  if(!aL)throw Error('Question '+(n+1)+' mein "Ans:" wali line nahi mili');
+  return{q:qL.replace(QR,'').trim(),o:L.filter(l=>OR.test(l)).map(l=>l.replace(OR,'').trim()),
+    a:'ABCDEF'.indexOf(aL.replace(AR,'').trim().charAt(0).toUpperCase()),m:+(mL?mL.replace(MR,''):1)||1}})}
+
+async function saveQuiz(){
+  try{
+    const P=parse($('raw').value);if(!P.length)throw Error('Koi question nahi mila');
+    P.forEach((p,i)=>{if(p.o.length<2||p.a<0||p.a>=p.o.length)throw Error('Q'+(i+1)+' me options/Ans galat hai')});
+    const W=$('winOn').checked,SA=W?new Date($('winS').value).getTime():0,EA=W?new Date($('winE').value).getTime():0;
+    if(W&&(!(SA>0)||!(EA>SA)))throw Error('Window ki start aur end time sahi daalo (end, start ke baad hona chahiye)');
+    await db.doc('config/quiz').set({title:$('title').value,duration:+$('dur').value,webcam:$('webcam').checked,showResult:$('showRes').checked,
+      domain:$('domOn').checked?$('dom').value.trim():'',tabLimit:$('tabOn').checked?+$('tabN').value:0,startAt:SA,endAt:EA,
+      questions:P.map(p=>({q:p.q,o:p.o}))});
+    K={raw:$('raw').value,answers:P.map(p=>p.a),marks:P.map(p=>p.m)};
+    await db.doc('keys/quiz').set(K);$('qmsg').textContent='Saved ('+P.length+' questions)';render();
+  }catch(e){$('qmsg').textContent='Error: '+e.message}
+}
+
+// ---- QR entry ----
+async function newTok(){
+  if(!entering)return;
+  if(endAt&&Date.now()>=endAt)return stopEntry('Test window khatam, entry band');
+  const id=crypto.randomUUID().replace(/-/g,'');
+  await db.doc('tokens/'+id).set({exp:Date.now()+60000,used:false});
+  const url=location.origin+location.pathname.replace('admin.html','index.html')+'?t='+id;
+  if(!qr)qr=new QRCode($('qr'),{width:320,height:320});qr.clear();qr.makeCode(url);
+  unsub&&unsub();unsub=db.doc('tokens/'+id).onSnapshot(s=>{if(s.data()?.used)newTok()});
+}
+async function startEntry(){
+  const c=(await db.doc('config/quiz').get()).data()||{};endAt=c.endAt||0;
+  if(endAt&&Date.now()>=endAt)return alert('Test window khatam ho chuki hai. Quiz mein nayi window save karo.');
+  entering=true;const f=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  $('est').textContent='Entry chalu'+(endAt?' · window '+(c.startAt?f(c.startAt):'abhi')+' se '+f(endAt)+' tak':'');clearInterval(rot);rot=setInterval(newTok,20000);newTok();
+}
+function stopEntry(m){entering=false;clearInterval(rot);unsub&&unsub();$('qr').innerHTML='';qr=null;$('est').textContent=m||'Entry band'}
+
+// ---- results ----
+const score=a=>(K.answers||[]).reduce((s,c,i)=>s+(a.ans&&a.ans[i]===c?K.marks[i]:0),0);
+const total=()=>(K.marks||[]).reduce((s,x)=>s+x,0);
+function render(){
+  const dev={};rows.forEach(r=>(dev[r.device]=dev[r.device]||new Set()).add(r.roll));
+  const lim=0;const sb=rows.filter(r=>r.submitted),avg=sb.length?(sb.reduce((t,r)=>t+score(r),0)/sb.length).toFixed(1):'-',fl=rows.filter(r=>flagsOf(r,dev).length).length;
+  $('sum').innerHTML=[['👥',rows.length,'Entries'],['✅',sb.length,'Submitted'],['📈',avg+' / '+total(),'Avg score'],['🚩',fl,'Flagged']].map(x=>`<div class=stat><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
+  $('tb').innerHTML='<tr><th>#</th><th>Naam</th><th>Roll</th><th>Email</th><th>Score</th><th>Tab</th><th>Copy</th><th>FS exit</th><th>Status</th><th>Flags</th><th>Photos</th><th></th></tr>'+
+  rows.sort((a,b)=>(a.roll||'').localeCompare(b.roll||'')).map((r,i)=>{
+    const fl=flagsOf(r,dev);
+    return`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.roll)}</td><td>${esc(r.email)}</td><td>${r.submitted?score(r)+'/'+total():'-'}</td>
+    <td class="${r.tabChanges>2?'bad':''}">${r.tabChanges||0}</td><td>${r.copyTries||0}</td><td>${r.fsExits||0}</td><td><span class="pill ${r.submitted?'ok':'wip'}">${r.submitted?(r.auto==='time'?'Submitted (time up)':'Submitted'):'Chal raha'}</span></td>
+    <td class=bad>${fl.join(', ')}</td><td>${r.photos?.length?'<details><summary>'+r.photos.length+'</summary>'+r.photos.map(p=>'<img class=p src="'+p+'">').join('')+'</details>':''}</td>
+    <td><button onclick="reset('${r.id}','${esc(r.roll)}')">Reset</button></td></tr>`}).join('');
+}
+async function release(){
+  const b=db.batch();rows.filter(r=>r.submitted).forEach(r=>b.update(db.doc('attempts/'+r.id),{score:score(r),total:total()}));
+  await b.commit();alert('Scores release ho gaye (student ko tabhi dikhenge jab "Result dikhana" ON ho).');
+}
+async function reset(id,roll){
+  if(!confirm(roll+' ka attempt delete karna hai?'))return;
+  await db.doc('attempts/'+id).delete();await db.doc('rolls/'+roll).delete();
+}
+function flagsOf(r,dev){const f=[];
+  if(r.tabChanges>0)f.push('tab change x'+r.tabChanges);if(r.copyTries>0)f.push('copy/paste x'+r.copyTries);if(r.fsExits>0)f.push('fullscreen exit x'+r.fsExits);
+  if(dev[r.device]&&dev[r.device].size>1)f.push('same device ('+dev[r.device].size+' roll)');if(r.camDenied)f.push('camera denied');if(r.auto==='tabs')f.push('auto-submit (tab limit)');return f}
+function pdf(){
+  try{
+    const {jsPDF}=window.jspdf,d=new jsPDF({orientation:'landscape'}),R=[...rows].sort((a,b)=>(a.roll||'').localeCompare(b.roll||''));
+    const dev={};R.forEach(r=>(dev[r.device]=dev[r.device]||new Set()).add(r.roll));
+    const sb=R.filter(r=>r.submitted).length,T=total();
+    d.setFontSize(17);d.text((($('title').value||'Quiz'))+' - Results',14,14);
+    d.setFontSize(10);d.text('Date: '+new Date().toLocaleString()+'   |   Entries: '+R.length+'   |   Submitted: '+sb+'   |   Total marks: '+T,14,21);
+    d.autoTable({startY:26,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[79,70,229]},alternateRowStyles:{fillColor:[243,244,255]},
+      head:[['#','Naam','Roll no.','Email','Score','Tab','Copy','FS exit','Status','Flags']],
+      body:R.map((r,i)=>{const fl=flagsOf(r,dev);
+        return[i+1,r.name||'',r.roll||'',r.email||'',r.submitted?score(r)+'/'+T:'-',r.tabChanges||0,r.copyTries||0,r.fsExits||0,r.submitted?(r.auto==='time'?'Submitted (time up)':'Submitted'):'Not submitted',fl.join(', ')]})});
+    const n=d.getNumberOfPages();
+    for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(9);d.setTextColor(120);d.text('Presented by - Ashish Garg',14,d.internal.pageSize.getHeight()-6);d.text('Page '+i+' / '+n,d.internal.pageSize.getWidth()-30,d.internal.pageSize.getHeight()-6)}
+    d.save('quiz-results-'+new Date().toISOString().slice(0,10)+'.pdf');return true;
+  }catch(e){alert('PDF error: '+e.message);return false}
+}
+
+async function clearAll(){
+  if(!confirm('Naya quiz shuru karne ke liye saara student data delete hoga (attempts, roll locks, QR tokens). Pehle results ki PDF download hogi. Aage badhna hai?'))return;
+  if(prompt('Confirm karne ke liye DELETE likho')!=='DELETE')return;
+  stopEntry();if(rows.length&&!pdf())return alert('PDF nahi ban payi, isliye data delete nahi kiya gaya. Internet check karke dobara try karo.');
+  try{
+    for(const c of ['attempts','rolls','tokens','conflicts']){
+      let s;do{s=await db.collection(c).limit(400).get();const b=db.batch();s.docs.forEach(d=>b.delete(d.ref));if(s.size)await b.commit()}while(s.size);
+    }
+    alert('Data clear ho gaya. Ab naya quiz save karke Start Entry kar sakte ho.');
+  }catch(e){alert('Error: '+e.message)}
+}
+</script></main>
+<footer>Presented by – <b>Ashish Garg</b></footer></body></html>

@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null && request.auth.token.email_verified == true
+             && request.auth.token.email == 'your-admin@gmail.com'; // <-- apna admin email
+    }
+    function me() { return request.auth != null; }
+    function docs() { return /databases/$(database)/documents; }
+
+    match /config/{x} { allow read: if me(); allow write: if admin(); }
+    match /keys/{x}   { allow read, write: if admin(); }
+
+    // QR token: admin banata hai, student sirf ek baar "used" kar sakta hai (valid time ke andar)
+    match /tokens/{t} {
+      allow read, write: if admin();
+      allow update: if me() && resource.data.used == false
+        && resource.data.exp > request.time.toMillis()
+        && request.resource.data.used == true
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedBy']);
+    }
+
+    // Ek roll no. = ek email (doc ek baar hi ban sakta hai)
+    match /rolls/{r} {
+      allow read, write: if admin();
+      allow create: if me() && request.resource.data.uid == request.auth.uid;
+    }
+    match /conflicts/{c} { allow read, write: if admin(); allow create: if me(); }
+
+    function cfg() { return get(/databases/$(database)/documents/config/quiz).data; }
+    // student ka apna time: join + quiz minute, aur test window ka end (20 sec grace)
+    function inTime() {
+      return request.time.toMillis() <= resource.data.joinedAt.toMillis() + cfg().duration * 60000 + 20000
+        && (cfg().get('endAt', 0) == 0 || request.time.toMillis() <= cfg().get('endAt', 0) + 20000);
+    }
+
+    match /attempts/{u} {
+      allow read: if admin() || (me() && request.auth.uid == u);
+      allow write: if admin();
+      allow create: if me() && request.auth.uid == u
+        && getAfter(/databases/$(database)/documents/tokens/$(request.resource.data.token)).data.usedBy == u
+        && getAfter(/databases/$(database)/documents/rolls/$(request.resource.data.roll)).data.uid == u
+        && request.resource.data.joinedAt == request.time
+        && (cfg().domain == '' || request.auth.token.email.matches('.*' + cfg().domain))
+        && (cfg().get('startAt', 0) == 0 || request.time.toMillis() >= cfg().get('startAt', 0))
+        && (cfg().get('endAt', 0) == 0 || request.time.toMillis() < cfg().get('endAt', 0));
+      allow update: if me() && request.auth.uid == u && resource.data.submitted == false
+        && (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['photos', 'tabChanges', 'copyTries', 'fsExits', 'camDenied', 'submitted', 'submittedAt', 'auto', 'ping'])
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ans']) && inTime()));
+    }
+  }
+}
